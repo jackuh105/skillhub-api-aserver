@@ -203,6 +203,98 @@ Returned when the specified skill does not exist.
 
 ---
 
+### List Skill Files
+
+Lists all files within a skill folder, returning their relative paths.
+
+```
+GET /api/skills/{skill_name}/files
+```
+
+#### Path Parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `skill_name` | `string` | The skill name (same as folder name) |
+
+#### Response `200 OK`
+
+```json
+{
+  "skill_name": "example-skill",
+  "files": [
+    "SKILL.md",
+    "scripts/extract.py",
+    "references/REFERENCE.md"
+  ]
+}
+```
+
+| Field | Type | Description |
+|---|---|---|
+| `skill_name` | `string` | The skill name |
+| `files` | `string[]` | Sorted list of relative file paths within the skill folder |
+
+#### Error Response `404 Not Found`
+
+```json
+{
+  "code": "SKILL_NOT_FOUND",
+  "message": "Skill 'nonexistent' does not exist"
+}
+```
+
+---
+
+### Get Skill File
+
+Returns the raw content of a specific file from a skill folder. The MIME type is automatically detected (e.g. `text/markdown` for `.md`, `text/plain` for `.txt`, `application/json` for `.json`).
+
+```
+GET /api/skills/{skill_name}/files/{file_path}
+```
+
+#### Path Parameters
+
+| Parameter | Type | Description |
+|---|---|---|
+| `skill_name` | `string` | The skill name (same as folder name) |
+| `file_path` | `string` | Relative path to the file within the skill folder (e.g. `SKILL.md`, `scripts/extract.py`) |
+
+#### Response `200 OK`
+
+Returns the file content directly with the appropriate `Content-Type` header.
+
+- Text files: served with detected MIME type (e.g. `text/markdown; charset=utf-8`)
+- Binary files: served as `application/octet-stream`
+
+#### Error Response `404 Not Found`
+
+```json
+{
+  "code": "SKILL_NOT_FOUND",
+  "message": "Skill 'nonexistent' does not exist"
+}
+```
+
+```json
+{
+  "code": "FILE_NOT_FOUND",
+  "message": "File 'missing.txt' not found in skill 'example-skill'"
+}
+```
+
+#### Error Response `400 Bad Request`
+
+```json
+{
+  "code": "INVALID_FILE_PATH",
+  "message": "File path escapes skill directory"
+}
+```
+
+---
+
 ### Reload Skills
 
 Triggers a rescan of the skills directory. Useful after adding, removing, or modifying skill folders without restarting the server.
@@ -241,6 +333,8 @@ All errors follow a unified JSON format:
 | Error Code | HTTP Status | Description |
 |---|---|---|
 | `SKILL_NOT_FOUND` | 404 | Requested skill does not exist |
+| `FILE_NOT_FOUND` | 404 | Requested file does not exist within the skill folder |
+| `INVALID_FILE_PATH` | 400 | File path is invalid, escapes the skill directory, or is not a file |
 | `HTTP_ERROR` | varies | Generic HTTP errors (e.g. method not allowed) |
 | `INTERNAL_ERROR` | 500 | Unexpected server error |
 

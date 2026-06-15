@@ -9,3 +9,8 @@ class ErrorResponse(BaseModel):
 class ReloadResponse(BaseModel):
     status: str
     skills_count: int
+
+
+class SkillFileListResponse(BaseModel):
+    skill_name: str
+    files: list[str]
